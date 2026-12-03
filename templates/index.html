@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>神圣跨性别帝国护照生成器 WebUI</title>
+  <style>
+    :root {
+      --pink: #f5a9b8;
+      --pink-deep: #e87a90;
+      --blue: #5bcefa;
+      --blue-deep: #2ea7d8;
+      --bg: #f7f9fc;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background: linear-gradient(135deg, #eaf8ff 0%, #fff0f4 50%, #f7f9fc 100%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    .topbar {
+      height: 5px;
+      background: linear-gradient(90deg, var(--blue) 0%, var(--blue) 20%, var(--pink) 20%, var(--pink) 40%, #ffffff 40%, #ffffff 60%, var(--pink) 60%, var(--pink) 80%, var(--blue) 80%, var(--blue) 100%);
+    }
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 24px 20px 40px;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 1.55rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    header .subtitle {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-top: 4px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 420px 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+    @media (max-width: 960px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
+    }
+    .field {
+      margin-bottom: 16px;
+    }
+    .field label {
+      display: block;
+      font-size: 0.875rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    .row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    input[type="text"],
+    input[type="date"] {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.92rem;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+      background: #fff;
+    }
+    input[type="text"]:focus,
+    input[type="date"]:focus {
+      border-color: var(--blue-deep);
+      box-shadow: 0 0 0 3px rgba(91, 206, 250, 0.25);
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+      white-space: nowrap;
+      text-decoration: none;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--blue-deep), var(--pink-deep));
+      color: #fff;
+    }
+    .btn-primary:hover { filter: brightness(1.05); }
+    .btn-secondary {
+      background: #f3f4f6;
+      color: var(--text);
+      border-color: var(--border);
+    }
+    .btn-secondary:hover { background: #e5e7eb; }
+    .pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+    .pill {
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #f9fafb;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .pill.active {
+      background: #e0f5fe;
+      border-color: var(--blue-deep);
+      color: #0369a1;
+      font-weight: 600;
+    }
+    .dropzone {
+      border: 2px dashed #cbd5e1;
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+      background: #fafafa;
+    }
+    .dropzone.dragover {
+      border-color: var(--blue-deep);
+      background: #f0f9ff;
+    }
+    .head-thumb {
+      width: 64px;
+      height: 87px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+      flex-shrink: 0;
+    }
+    .drop-info {
+      font-size: 0.84rem;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+    .drop-info strong { color: var(--text); }
+    .radio-row {
+      display: flex;
+      gap: 14px;
+      margin-top: 8px;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+    .radio-row label {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-weight: 500;
+      margin: 0;
+      cursor: pointer;
+    }
+    .preview-wrap {
+      position: relative;
+      background: #f3f4f6;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      min-height: 360px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .preview-wrap img {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .preview-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .status {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .status.error { color: #dc2626; }
+    .meta-box {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.78rem;
+      color: #334155;
+      word-break: break-all;
+      line-height: 1.6;
+    }
+    .hint {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar"></div>
+  <div class="container">
+    <header>
+      <div>
+        <h1>神圣跨性别帝国护照生成器</h1>
+        <div class="subtitle">直接填写信息、上传头像并实时预览，支持一键下载 PNG（同时保存到本地 out.png）</div>
+      </div>
+      <div class="row">
+        <button type="button" class="btn btn-secondary" id="btn-reset">重置示例</button>
+      </div>
+    </header>
+
+    <div class="grid">
+      <form class="card" id="passport-form">
+        <div class="field">
+          <label for="name">英文名 (Name)</label>
+          <input type="text" id="name" name="name" value="STELLA" placeholder="例如: STELLA" />
+        </div>
+
+        <div class="field">
+          <label for="eth_addr">变态坊地址 (ETH Address)</label>
+          <div class="row">
+            <input type="text" id="eth_addr" name="eth_addr" placeholder="0x... (留空或格式不对将随机生成)" />
+            <button type="button" class="btn btn-secondary" id="btn-random-eth">随机生成</button>
+          </div>
+          <div class="hint" id="eth-hint">支持 40 位十六进制或 0x 开头的 42 位地址</div>
+        </div>
+
+        <div class="field">
+          <label for="pron">代词 (Pronouns)</label>
+          <div class="pills" id="pron-pills">
+            <button type="button" class="pill active" data-val="ILLA/she">ILLA/she</button>
+            <button type="button" class="pill" data-val="ILLE/He">ILLE/He</button>
+            <button type="button" class="pill" data-val="ILLVD/They">ILLVD/They</button>
+          </div>
+          <input type="text" id="pron" name="pron" value="ILLA/she" placeholder="可点击上方快捷选择或自定义" />
+        </div>
+
+        <div class="two-col">
+          <div class="field">
+            <label for="date_born">出生日期</label>
+            <input type="date" id="date_born" name="date_born" value="2022-01-01" />
+          </div>
+          <div class="field">
+            <label for="date_issue">签发日期</label>
+            <input type="date" id="date_issue" name="date_issue" value="{{ today }}" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="place">出生地点 (Place of Birth)</label>
+          <input type="text" id="place" name="place" value="CYBERIA" placeholder="例如: CYBERIA / SHANGHAI" />
+        </div>
+
+        <div class="field">
+          <label>头像 (Photo)</label>
+          <input type="file" id="head-input" name="head" accept="image/*" hidden />
+          <div class="dropzone" id="dropzone">
+            <img id="head-thumb" class="head-thumb" alt="头像预览" />
+            <div class="drop-info">
+              <div><strong>点击或拖拽图片到这里上传</strong></div>
+              <div id="head-filename">当前使用默认头像 (head.png)</div>
+            </div>
+          </div>
+          <div class="row" style="justify-content: space-between; margin-top: 8px; flex-wrap: wrap;">
+            <div class="radio-row" style="margin-top: 0;">
+              <label><input type="radio" name="crop_mode" value="crop" checked /> 自动居中裁剪 (推荐)</label>
+              <label><input type="radio" name="crop_mode" value="stretch" /> 直接拉伸</label>
+            </div>
+            <button type="button" class="btn btn-secondary" id="btn-default-head" style="padding: 5px 10px; font-size: 0.8rem;">恢复默认头像</button>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 6px;">立即生成 / 刷新预览</button>
+      </form>
+
+      <div class="card">
+        <div class="preview-actions">
+          <span class="status" id="status-text">正在加载预览...</span>
+          <a class="btn btn-primary" id="btn-download" download="passport.png" href="#">下载 PNG</a>
+        </div>
+        <div class="preview-wrap">
+          <img id="preview-img" alt="护照预览" />
+        </div>
+        <div class="meta-box" id="meta-box">
+          等待生成...
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const form = document.getElementById("passport-form");
+    const nameInput = document.getElementById("name");
+    const ethInput = document.getElementById("eth_addr");
+    const pronInput = document.getElementById("pron");
+    const dateBornInput = document.getElementById("date_born");
+    const dateIssueInput = document.getElementById("date_issue");
+    const placeInput = document.getElementById("place");
+    const headInput = document.getElementById("head-input");
+    const headThumb = document.getElementById("head-thumb");
+    const headFilename = document.getElementById("head-filename");
+    const dropzone = document.getElementById("dropzone");
+    const previewImg = document.getElementById("preview-img");
+    const btnDownload = document.getElementById("btn-download");
+    const statusText = document.getElementById("status-text");
+    const metaBox = document.getElementById("meta-box");
+    const ethHint = document.getElementById("eth-hint");
+
+    let customHeadFile = null;
+    let debounceTimer = null;
+
+    function randomHex40() {
+      const chars = "ABCDEF0123456789";
+      let out = "0x";
+      for (let i = 0; i < 40; i++) {
+        out += chars[Math.floor(Math.random() * chars.length)];
+      }
+      return out;
+    }
+
+    async function loadDefaultHeadThumb() {
+      try {
+        const res = await fetch("/api/default-head");
+        const data = await res.json();
+        if (data.image && !customHeadFile) {
+          headThumb.src = data.image;
+        }
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    function syncPronPills() {
+      const val = pronInput.value.trim();
+      document.querySelectorAll("#pron-pills .pill").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.val === val);
+      });
+    }
+
+    document.querySelectorAll("#pron-pills .pill").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        pronInput.value = btn.dataset.val;
+        syncPronPills();
+        scheduleGenerate();
+      });
+    });
+
+    pronInput.addEventListener("input", () => {
+      syncPronPills();
+      scheduleGenerate();
+    });
+
+    document.getElementById("btn-random-eth").addEventListener("click", () => {
+      ethInput.value = randomHex40();
+      scheduleGenerate();
+    });
+
+    document.getElementById("btn-default-head").addEventListener("click", () => {
+      customHeadFile = null;
+      headInput.value = "";
+      headFilename.textContent = "当前使用默认头像 (head.png)";
+      loadDefaultHeadThumb();
+      scheduleGenerate();
+    });
+
+    document.getElementById("btn-reset").addEventListener("click", () => {
+      nameInput.value = "STELLA";
+      ethInput.value = randomHex40();
+      pronInput.value = "ILLA/she";
+      syncPronPills();
+      dateBornInput.value = "2022-01-01";
+      dateIssueInput.value = "{{ today }}";
+      placeInput.value = "CYBERIA";
+      customHeadFile = null;
+      headInput.value = "";
+      headFilename.textContent = "当前使用默认头像 (head.png)";
+      document.querySelector('input[name="crop_mode"][value="crop"]').checked = true;
+      loadDefaultHeadThumb();
+      generatePassport();
+    });
+
+    function handleSelectedFile(file) {
+      if (!file || !file.type.startsWith("image/")) return;
+      customHeadFile = file;
+      headFilename.textContent = `已选择: ${file.name}`;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        headThumb.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+      scheduleGenerate();
+    }
+
+    dropzone.addEventListener("click", () => headInput.click());
+    headInput.addEventListener("change", (e) => {
+      if (e.target.files && e.target.files[0]) {
+        handleSelectedFile(e.target.files[0]);
+      }
+    });
+    dropzone.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      dropzone.classList.add("dragover");
+    });
+    dropzone.addEventListener("dragleave", () => dropzone.classList.remove("dragover"));
+    dropzone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      dropzone.classList.remove("dragover");
+      if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+        handleSelectedFile(e.dataTransfer.files[0]);
+      }
+    });
+
+    function scheduleGenerate() {
+      clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(generatePassport, 250);
+    }
+
+    [nameInput, ethInput, dateBornInput, dateIssueInput, placeInput].forEach((el) => {
+      el.addEventListener("input", scheduleGenerate);
+    });
+    document.querySelectorAll('input[name="crop_mode"]').forEach((el) => {
+      el.addEventListener("change", scheduleGenerate);
+    });
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      generatePassport();
+    });
+
+    async function generatePassport() {
+      statusText.classList.remove("error");
+      statusText.textContent = "正在生成护照...";
+
+      const fd = new FormData();
+      fd.append("name", nameInput.value);
+      fd.append("eth_addr", ethInput.value);
+      fd.append("pron", pronInput.value);
+      fd.append("date_born", dateBornInput.value);
+      fd.append("date_issue", dateIssueInput.value);
+      fd.append("place", placeInput.value);
+      fd.append("crop_mode", document.querySelector('input[name="crop_mode"]:checked').value);
+      if (customHeadFile) {
+        fd.append("head", customHeadFile);
+      }
+
+      try {
+        const res = await fetch("/api/generate", { method: "POST", body: fd });
+        const data = await res.json();
+        if (!res.ok) {
+          statusText.classList.add("error");
+          statusText.textContent = data.error || "生成失败";
+          return;
+        }
+        previewImg.src = data.image;
+        btnDownload.href = data.image;
+        if (data.was_random_eth) {
+          ethHint.textContent = `已自动生成随机地址: ${data.eth_addr}`;
+        } else {
+          ethHint.textContent = "地址格式有效";
+        }
+        metaBox.innerHTML =
+          `<div><strong>ETH:</strong> ${data.eth_addr}</div>` +
+          `<div><strong>MRZ 1:</strong> ${data.id_1}</div>` +
+          `<div><strong>MRZ 2:</strong> ${data.id_2}</div>`;
+        statusText.textContent = "已更新预览（已同步保存至 out.png）";
+      } catch (err) {
+        statusText.classList.add("error");
+        statusText.textContent = "请求失败: " + err.message;
+      }
+    }
+
+    ethInput.value = randomHex40();
+    loadDefaultHeadThumb();
+    generatePassport();
+  </script>
+</body>
+</html>
