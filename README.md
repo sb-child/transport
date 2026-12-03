@@ -18,21 +18,27 @@ pip3 install pillow qrcode Flask
 
 ## 生成属于您的护照
 
-### 方式一：WebUI（推荐，支持可视化填写、上传头像与实时预览）
+### 方式一：WebUI
 
 ```bash
 python3 webui.py
 ```
 
-启动后在浏览器访问 `http://127.0.0.1:5050`（可通过环境变量 `HOST` 和 `PORT` 自定义监听地址与端口）。支持直接上传头像并自动居中裁剪为 `4:5`，可一键下载 PNG 并同步保存至 `out.png`。
+启动后在浏览器访问 `http://127.0.0.1:5050`。有这些特性：
+
+- 可通过环境变量 `HOST` 和 `PORT` 自定义监听地址与端口
+- 支持直接上传头像并自动居中裁剪
+- 可一键下载 PNG 并同步保存至 `out.png`
 
 ### 方式二：命令行
+
+这是最初的版本，所以用起来也很麻烦。
 
 ```bash
 python3 main.py
 ```
 
-您的护照将会保存在`out.png`中
+您的护照将会保存在 `out.png` 中。
 
 ## todo
 
@@ -40,7 +46,7 @@ python3 main.py
 
 ## license
 
-`main.py` 使用 MIT 协议
+`main.py`, `webui.py` 使用 MIT 协议
 
 `*.ttf`, `*.otf` 归原作者管
 
