@@ -13,7 +13,7 @@
 ## 安装依赖
 
 ```bash
-pip3 install pillow qrcode
+pip3 install pillow qrcode Flask
 ```
 
 ## 生成属于您的护照
