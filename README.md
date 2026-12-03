@@ -46,7 +46,7 @@ python3 main.py
 
 ## license
 
-`main.py`, `webui.py` 使用 MIT 协议
+`main.py`, `webui.py`, `templates/index.html` 使用 MIT 协议
 
 `*.ttf`, `*.otf` 归原作者管
 
